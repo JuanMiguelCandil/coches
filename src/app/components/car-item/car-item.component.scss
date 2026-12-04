@@ -1,0 +1,10 @@
+ion-card {
+  touch-action: pan-y;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+ion-card:hover {
+    transform: scale(1.02);
+}

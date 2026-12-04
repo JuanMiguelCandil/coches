@@ -1,22 +1,30 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { 
-  IonHeader, 
-  IonToolbar, 
-  IonTitle, 
-  IonContent, 
-  IonRow, 
-  IonCol, 
-  IonGrid, 
-  IonButtons, 
-  IonIcon, 
-  IonList, 
-  IonItem, 
-  IonInput, 
-  IonButton, 
-  IonSkeletonText, 
-  IonCheckbox, 
-  IonLabel
- } from '@ionic/angular';
+import {
+  Component,
+  ChangeDetectorRef,
+  AfterViewInit,
+  ViewChild,
+  ElementRef
+} from '@angular/core';
+import {
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonContent,
+  IonRow,
+  IonCol,
+  IonGrid,
+  IonButtons,
+  IonIcon,
+  IonList,
+  IonItem,
+  IonInput,
+  IonButton,
+  IonSkeletonText,
+  IonCheckbox,
+  IonLabel,
+  AnimationController,
+  Animation
+} from '@ionic/angular';
 import { Coches } from '../interfaces/coches';
 import { CarItemComponent } from '../components/car-item/car-item.component';
 import { CommonModule } from '@angular/common';
@@ -53,9 +61,9 @@ import { DetalleModalComponent } from '../components/detalle-modal/detalle-modal
     IonCheckbox,
     IonLabel,
     IonSkeletonText
-],
+  ],
 })
-export class HomePage {
+export class HomePage implements AfterViewInit {
 
   public listaDeCoches: Coches[] = [];
   public cargando: boolean = true;
@@ -73,7 +81,8 @@ export class HomePage {
     private toastController: ToastController,
     private alertController: AlertController,
     private modalController: ModalController,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private animationCtrl: AnimationController
   ) {
     addIcons({ settingsOutline });
     setTimeout(() => {
@@ -89,6 +98,9 @@ export class HomePage {
       this.cdr.detectChanges();
     }, 2000);
   }
+
+  @ViewChild('profileCard', { read: ElementRef }) profileCard!: ElementRef;
+  private animacion!: Animation;
 
   async mostrarToast() {
     const toast = await this.toastController.create({
@@ -151,6 +163,19 @@ export class HomePage {
     }
   }
 
+  ngAfterViewInit(): void {
+
+    this.animacion = this.animationCtrl
+      .create()
+      .addElement(this.profileCard.nativeElement)
+      .duration(1200)
+      .easing('cubic-bezier(0.36, 0.66, 0.04, 1)')
+      .fromTo('transform', 'translateX(-300px)', 'translateX(0px)')
+      .fromTo('opacity', '0', '1');
+
+    this.animacion.play();
+  }
+
   agregarCoche() {
 
     if (
@@ -180,4 +205,13 @@ export class HomePage {
     };
 
   }
+
+  eliminarCoche(id: number) {
+
+    this.listaDeCoches = this.listaDeCoches.filter(
+      coche => coche.id !== id
+    );
+
+  }
+
 }

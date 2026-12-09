@@ -3,8 +3,9 @@ ion-card {
   will-change: transform;
   user-select: none;
   -webkit-user-select: none;
+  transition: transform 0.2s ease;
 }
 
 ion-card:hover {
-    transform: scale(1.02);
+  transform: scale(1.02);
 }

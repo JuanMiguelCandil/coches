@@ -17,7 +17,8 @@ import {
   IonLabel,
   IonCardHeader,
   IonCardTitle,
-  GestureController
+  GestureController,
+  AlertController
 } from '@ionic/angular';
 
 import { CommonModule } from '@angular/common';
@@ -45,9 +46,12 @@ export class CarItemComponent implements OnInit, AfterViewInit {
   @ViewChild('card', { read: ElementRef })
   card!: ElementRef;
 
-  constructor(private gestureCtrl: GestureController) {}
+  constructor(
+    private gestureCtrl: GestureController,
+    private alertController: AlertController
+  ) { }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   ngAfterViewInit() {
 
@@ -56,11 +60,16 @@ export class CarItemComponent implements OnInit, AfterViewInit {
       gestureName: 'swipe-delete',
       threshold: 0,
 
+      onStart: () => {
+        this.card.nativeElement.style.transition = 'none';
+        this.card.nativeElement.style.transform = 'scale(1)';
+      },
+
       onMove: ev => {
 
         if (ev.deltaX < 0) {
           this.card.nativeElement.style.transform =
-            `translateX(${ev.deltaX}px)`;
+            `translateX(${ev.deltaX}px) scale(1)`;
         }
 
       },
@@ -71,23 +80,13 @@ export class CarItemComponent implements OnInit, AfterViewInit {
 
         if (ev.deltaX < -(width * 0.3)) {
 
-          this.card.nativeElement.style.transition =
-            'transform 0.3s ease-out';
+          this.restaurarCard();
 
-          this.card.nativeElement.style.transform =
-            'translateX(-100%)';
-
-          setTimeout(() => {
-            this.eliminar.emit(this.coche.id);
-          }, 300);
+          this.confirmarEliminacion();
 
         } else {
 
-          this.card.nativeElement.style.transition =
-            'transform 0.2s ease-out';
-
-          this.card.nativeElement.style.transform =
-            'translateX(0px)';
+          this.restaurarCard();
 
         }
 
@@ -95,6 +94,49 @@ export class CarItemComponent implements OnInit, AfterViewInit {
     });
 
     gesture.enable(true);
+  }
+
+  restaurarCard() {
+
+    this.card.nativeElement.style.transition =
+      'transform 0.2s ease-out';
+
+    this.card.nativeElement.style.transform =
+      'translateX(0px) scale(1)';
+
+    setTimeout(() => {
+      this.card.nativeElement.style.transition = '';
+      this.card.nativeElement.style.transform = '';
+    }, 200);
+
+  }
+
+  async confirmarEliminacion() {
+
+    const alert = await this.alertController.create({
+      header: '¿Eliminar coche?',
+      message: `¿Estás seguro de que quieres eliminar el ${this.coche.marca} ${this.coche.modelo}?`,
+      backdropDismiss: false,
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel'
+        },
+        {
+          text: 'Eliminar',
+          role: 'confirm'
+        }
+      ]
+    });
+
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+
+    if (role === 'confirm') {
+      this.eliminar.emit(this.coche.id);
+    }
+
   }
 
 }

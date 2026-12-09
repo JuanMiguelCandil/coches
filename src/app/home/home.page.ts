@@ -34,6 +34,7 @@ import { settingsOutline } from 'ionicons/icons';
 import { FormsModule } from '@angular/forms';
 import { ToastController, AlertController, ModalController } from '@ionic/angular';
 import { DetalleModalComponent } from '../components/detalle-modal/detalle-modal.component';
+import { Router, NavigationEnd } from '@angular/router';
 
 @Component({
   selector: 'app-home',
@@ -82,7 +83,8 @@ export class HomePage implements AfterViewInit {
     private alertController: AlertController,
     private modalController: ModalController,
     private cdr: ChangeDetectorRef,
-    private animationCtrl: AnimationController
+    private animationCtrl: AnimationController,
+    private router: Router
   ) {
     addIcons({ settingsOutline });
     setTimeout(() => {
@@ -165,19 +167,29 @@ export class HomePage implements AfterViewInit {
 
   ngAfterViewInit(): void {
 
-    this.animacion = this.animationCtrl
-      .create()
-      .addElement(this.profileCard.nativeElement)
-      .duration(1200)
-      .easing('cubic-bezier(0.36, 0.66, 0.04, 1)')
-      .fromTo('transform', 'translateX(-300px)', 'translateX(0px)')
-      .fromTo('opacity', '0', '1');
+    setTimeout(() => {
 
-    this.animacion.play();
+      if (this.profileCard) {
+
+        this.animacion = this.animationCtrl
+          .create()
+          .addElement(this.profileCard.nativeElement)
+          .duration(1200)
+          .easing('cubic-bezier(0.36, 0.66, 0.04, 1)')
+          .fromTo('transform', 'translateX(-300px)', 'translateX(0px)')
+          .fromTo('opacity', '0', '1');
+
+        this.animacion.play();
+
+      }
+
+    }, 2100);
+
   }
 
-  agregarCoche() {
+  async agregarCoche() {
 
+    // Comprobar si el formulario está vacío o tiene datos incorrectos
     if (
       this.nuevoCoche.marca.trim() === '' ||
       this.nuevoCoche.modelo.trim() === '' ||
@@ -185,9 +197,20 @@ export class HomePage implements AfterViewInit {
       this.nuevoCoche.kilometros < 0 ||
       this.nuevoCoche.imagen.trim() === ''
     ) {
+
+      const toast = await this.toastController.create({
+        message: 'El formulario está vacío o contiene datos incorrectos.',
+        duration: 2000,
+        position: 'bottom',
+        color: 'danger',
+        buttons: ['OK']
+      });
+
+      await toast.present();
       return;
     }
 
+    // Crear el nuevo coche
     const cocheParaAñadir: Coches = {
       ...this.nuevoCoche,
       id: Math.max(0, ...this.listaDeCoches.map(coche => coche.id)) + 1
@@ -195,6 +218,7 @@ export class HomePage implements AfterViewInit {
 
     this.listaDeCoches.unshift(cocheParaAñadir);
 
+    // Limpiar el formulario
     this.nuevoCoche = {
       id: 0,
       marca: '',
@@ -203,6 +227,17 @@ export class HomePage implements AfterViewInit {
       kilometros: 0,
       imagen: '../../assets/img/coche.jpg'
     };
+
+    // Mostrar Toast de confirmación
+    const toast = await this.toastController.create({
+      message: '¡Coche añadido correctamente!',
+      duration: 2000,
+      position: 'bottom',
+      color: 'success',
+      buttons: ['OK']
+    });
+
+    await toast.present();
 
   }
 

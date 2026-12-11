@@ -1,0 +1,21 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <img
+        [src]="logoSrc"
+        class="logo"
+        [alt]="'Logo de ' + titulo" />
+    </ion-buttons>
+
+    <ion-title>
+      {{ titulo }}
+      <p *ngIf="subtitulo" class="subtitulo-header">{{ subtitulo }}</p>
+    </ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button [routerLink]="rutaAjustes">
+        <ion-icon slot="icon-only" name="build-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>

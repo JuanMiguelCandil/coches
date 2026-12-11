@@ -18,7 +18,8 @@ import {
   IonCardHeader,
   IonCardTitle,
   GestureController,
-  AlertController
+  AlertController,
+  IonBadge
 } from '@ionic/angular';
 
 import { CommonModule } from '@angular/common';
@@ -34,7 +35,8 @@ import { CommonModule } from '@angular/common';
     IonItem,
     IonLabel,
     IonCardHeader,
-    IonCardTitle
+    IonCardTitle,
+    IonBadge
   ]
 })
 export class CarItemComponent implements OnInit, AfterViewInit {

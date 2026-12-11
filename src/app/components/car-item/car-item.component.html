@@ -1,12 +1,26 @@
-<ion-card class="card-sombreada" #card [color]="">
+<ion-card
+  class="card-sombreada"
+  [class.tarjeta-reservado]="coche.reservado"
+  #card>
+
   <ion-card-header>
-    <img [src]="coche.imagen" [alt]="coche.marca + ' ' + coche.modelo"/>
-    <ion-card-title>{{coche.marca}} {{coche.modelo}}</ion-card-title>
+    <img
+      class="coche-img"
+      [src]="coche.imagen"
+      [alt]="coche.marca + ' ' + coche.modelo" />
+
+    <div class="titulo-fila">
+      <ion-card-title>{{ coche.marca }} {{ coche.modelo }}</ion-card-title>
+      <ion-badge *ngIf="coche.reservado" class="badge-naranja">Reservado</ion-badge>
+    </div>
   </ion-card-header>
+
   <ion-item class="card-sombreada">
     <ion-label>
+      Año: {{ coche.fecha }} <br>
       Caballos: {{ coche.caballos }} cv <br>
-      Kilometros: {{ coche.kilometros }} km
+      Kilómetros: {{ coche.kilometros }} km
     </ion-label>
   </ion-item>
+
 </ion-card>

@@ -9,3 +9,45 @@ ion-card {
 ion-card:hover {
   transform: scale(1.02);
 }
+
+.coche-img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 8px;
+  display: block;
+}
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.titulo-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Estilo en naranjita cuando reservado === true */
+ion-card.tarjeta-reservado {
+  --background: #fff3e0;
+  border: 2px solid #fb8c00;
+  box-shadow: 0 4px 12px rgba(251, 140, 0, 0.22);
+
+  ion-card-title {
+    color: #e65100;
+  }
+
+  ion-item.card-sombreada {
+    --background: #ffe0b2;
+    --color: #4e2600;
+  }
+}
+
+.badge-naranja {
+  --background: #fb8c00;
+  --color: #ffffff;
+}

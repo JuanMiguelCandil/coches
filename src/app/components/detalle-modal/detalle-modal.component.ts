@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { ToastController, AlertController } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import {
   ModalController,
+  ToastController,
   IonHeader,
   IonToolbar,
   IonTitle,
@@ -50,9 +50,9 @@ export class DetalleModalComponent implements OnInit {
   constructor(
     private modalController: ModalController,
     private toastController: ToastController
-  ) { }
+  ) {}
 
-  ngOnInit() { }
+  ngOnInit() {}
 
   cancelar() {
     this.modalController.dismiss(null, 'cancel');

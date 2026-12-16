@@ -1,6 +1,7 @@
 import {
   Component,
   ChangeDetectorRef,
+  NgZone,
   AfterViewInit,
   ViewChild,
   ElementRef
@@ -23,18 +24,20 @@ import {
   Animation,
   IonFab,
   IonFabButton,
-  IonIcon
+  IonIcon,
+  ToastController,
+  AlertController,
+  ModalController
 } from '@ionic/angular';
 import { Coches } from '../interfaces/coches';
 import { CarItemComponent } from '../components/car-item/car-item.component';
 import { HeaderComponent } from '../components/header/header.component';
 import { CommonModule } from '@angular/common';
 import { addIcons } from 'ionicons';
-import { settingsOutline } from 'ionicons/icons';
+import { add, settingsOutline } from 'ionicons/icons';
 import { FormsModule } from '@angular/forms';
-import { ToastController, AlertController, ModalController } from '@ionic/angular';
 import { DetalleModalComponent } from '../components/detalle-modal/detalle-modal.component';
-import { Router, NavigationEnd } from '@angular/router';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-home',
@@ -51,13 +54,7 @@ import { Router, NavigationEnd } from '@angular/router';
     IonCol,
     IonGrid,
     IonCard,
-    IonList,
-    IonItem,
-    IonInput,
-    IonButton,
     FormsModule,
-    IonCheckbox,
-    IonLabel,
     IonSkeletonText,
     IonFab,
     IonFabButton,
@@ -85,10 +82,11 @@ export class HomePage implements AfterViewInit {
     private alertController: AlertController,
     private modalController: ModalController,
     private cdr: ChangeDetectorRef,
+    private ngZone: NgZone,
     private animationCtrl: AnimationController,
     private router: Router
   ) {
-    addIcons({ settingsOutline });
+    addIcons({ settingsOutline, add });
     setTimeout(() => {
       this.listaDeCoches = [
         { id: 1, marca: 'Toyota', modelo: 'Corolla', caballos: 125, kilometros: 52400, fecha: 2020, reservado: false, imagen: 'https://upload.wikimedia.org/wikipedia/commons/3/3f/E120_Toyota_Corolla.jpg' },
@@ -148,7 +146,7 @@ export class HomePage implements AfterViewInit {
       buttons: [
         {
           text: 'Cancelar',
-          role: 'cancel', // Cierra la alerta sin más
+          role: 'cancel',
           handler: () => { console.log('Cancelado'); }
         },
         {
@@ -156,7 +154,6 @@ export class HomePage implements AfterViewInit {
           role: 'confirm',
           handler: () => {
             console.log('Confirmado: Elemento eliminado');
-            // Aquí llamaríamos a la lógica de borrado
           }
         }
       ]
@@ -174,27 +171,26 @@ export class HomePage implements AfterViewInit {
     const { data, role } = await modal.onDidDismiss();
 
     if (role === 'confirm' && data) {
-      this.listaDeCoches = [data, ...this.listaDeCoches];
-      this.cdr.detectChanges();
+      this.ngZone.run(async () => {
+        this.listaDeCoches = [data, ...this.listaDeCoches];
+        this.cdr.detectChanges();
 
-      const toast = await this.toastController.create({
-        message: '¡Coche añadido correctamente!',
-        duration: 2000,
-        position: 'bottom',
-        color: 'success',
-        buttons: ['OK']
+        const toast = await this.toastController.create({
+          message: '¡Coche añadido correctamente!',
+          duration: 2000,
+          position: 'bottom',
+          color: 'success',
+          buttons: ['OK']
+        });
+
+        await toast.present();
       });
-
-      await toast.present();
     }
   }
 
   ngAfterViewInit(): void {
-
     setTimeout(() => {
-
       if (this.profileCard) {
-
         this.animacion = this.animationCtrl
           .create()
           .addElement(this.profileCard.nativeElement)
@@ -204,16 +200,11 @@ export class HomePage implements AfterViewInit {
           .fromTo('opacity', '0', '1');
 
         this.animacion.play();
-
       }
-
     }, 2100);
-
   }
 
   async agregarCoche() {
-
-    // Comprobar si el formulario está vacío o tiene datos incorrectos
     if (
       this.nuevoCoche.marca.trim() === '' ||
       this.nuevoCoche.modelo.trim() === '' ||
@@ -222,7 +213,6 @@ export class HomePage implements AfterViewInit {
       this.nuevoCoche.imagen.trim() === '' ||
       this.nuevoCoche.fecha < 1900 || this.nuevoCoche.fecha > 2026 || this.nuevoCoche.fecha === null
     ) {
-
       const toast = await this.toastController.create({
         message: 'El formulario está vacío o contiene datos incorrectos.',
         duration: 2000,
@@ -235,15 +225,14 @@ export class HomePage implements AfterViewInit {
       return;
     }
 
-    // Crear el nuevo coche
     const cocheParaAñadir: Coches = {
       ...this.nuevoCoche,
       id: Math.max(0, ...this.listaDeCoches.map(coche => coche.id)) + 1
     };
 
-    this.listaDeCoches.unshift(cocheParaAñadir);
+    this.listaDeCoches = [cocheParaAñadir, ...this.listaDeCoches];
+    this.cdr.detectChanges();
 
-    // Limpiar el formulario
     this.nuevoCoche = {
       id: 0,
       marca: '',
@@ -255,7 +244,6 @@ export class HomePage implements AfterViewInit {
       imagen: '../../assets/img/coche.jpg'
     };
 
-    // Mostrar Toast de confirmación
     const toast = await this.toastController.create({
       message: '¡Coche añadido correctamente!',
       duration: 2000,
@@ -265,15 +253,13 @@ export class HomePage implements AfterViewInit {
     });
 
     await toast.present();
-
   }
 
   eliminarCoche(id: number) {
-
     this.listaDeCoches = this.listaDeCoches.filter(
       coche => coche.id !== id
     );
-
+    this.cdr.detectChanges();
   }
 
 }
